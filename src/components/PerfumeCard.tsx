@@ -2,7 +2,29 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { formatPrice, getDiscountedPrice } from "@/lib/pricing";
 import type { Perfume } from "@/types/perfume";
+
+function PriceDisplay({ price, discountPercent, label }: {
+  price: number;
+  discountPercent: number | null;
+  label?: string;
+}) {
+  const salePrice = getDiscountedPrice(price, discountPercent);
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+      {label ? <span className="text-[10px] tracking-[0.22em] text-[#a18150] uppercase">{label}</span> : null}
+      {salePrice !== null ? (
+        <>
+          <span className="text-xs text-[#67635e] line-through">{formatPrice(price)}</span>
+          <span className="text-base font-medium text-[#8d4b35]">{formatPrice(salePrice)}</span>
+        </>
+      ) : (
+        <span className="text-base font-medium text-[#292725]">{formatPrice(price)}</span>
+      )}
+    </div>
+  );
+}
 
 export function PerfumeCard({ perfume }: { perfume: Perfume }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -40,6 +62,11 @@ export function PerfumeCard({ perfume }: { perfume: Perfume }) {
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               className="object-cover transition duration-700 group-hover:scale-105 group-hover:-translate-y-1"
             />
+            {perfume.effective_discount_percent ? (
+              <span className="absolute left-3 top-3 bg-[#8d4b35] px-3 py-1 text-[10px] font-medium tracking-[0.12em] text-white uppercase">
+                -{perfume.effective_discount_percent}% oferta
+              </span>
+            ) : null}
             <div className="absolute inset-x-0 bottom-0 flex translate-y-full justify-center bg-gradient-to-t from-[#1e1d1b]/80 to-transparent px-4 pb-5 pt-12 transition duration-300 group-hover:translate-y-0">
               <span className="border-b border-[#d4b887] pb-2 text-[10px] tracking-[0.28em] text-white uppercase">
                 Ver detalles
@@ -57,9 +84,9 @@ export function PerfumeCard({ perfume }: { perfume: Perfume }) {
               </p>
             ) : null}
             {perfume.price !== null ? (
-              <p className="mt-4 text-sm font-medium tracking-[0.08em] text-[#292725]">
-                {new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(perfume.price)}
-              </p>
+              <div className="mt-4">
+                <PriceDisplay price={perfume.price} discountPercent={perfume.effective_discount_percent ?? null} />
+              </div>
             ) : null}
           </div>
         </button>
@@ -122,12 +149,11 @@ export function PerfumeCard({ perfume }: { perfume: Perfume }) {
                   </div>
                 ) : null}
                 {perfume.price !== null ? (
-                  <div>
-                    <p className="text-[10px] tracking-[0.22em] text-[#a18150] uppercase">Precio</p>
-                    <p className="mt-1 text-base font-medium text-[#292725]">
-                      {new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(perfume.price)}
-                    </p>
-                  </div>
+                  <PriceDisplay
+                    price={perfume.price}
+                    discountPercent={perfume.effective_discount_percent ?? null}
+                    label="Precio"
+                  />
                 ) : null}
               </div>
             </div>

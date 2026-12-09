@@ -19,6 +19,9 @@ alter table public.perfumes
 alter table public.perfumes
   add column if not exists price numeric(12, 2);
 alter table public.perfumes
+  add column if not exists discount_percent numeric(5, 2)
+  check (discount_percent is null or discount_percent between 0 and 100);
+alter table public.perfumes
   add column if not exists occasion text;
 alter table public.perfumes
   add column if not exists notes text[] not null default '{}';
@@ -33,6 +36,16 @@ create table if not exists public.categories (
 
 alter table public.categories
   add column if not exists description text;
+alter table public.categories
+  add column if not exists discount_percent numeric(5, 2)
+  check (discount_percent is null or discount_percent between 0 and 100);
+
+create table if not exists public.store_discounts (
+  id boolean primary key default true check (id),
+  name text not null,
+  discount_percent numeric(5, 2) not null check (discount_percent > 0 and discount_percent <= 100),
+  updated_at timestamptz not null default now()
+);
 
 create table if not exists public.subcategories (
   id uuid primary key default gen_random_uuid(),
@@ -155,6 +168,7 @@ create index if not exists subcategories_category_idx
 alter table public.perfumes enable row level security;
 alter table public.categories enable row level security;
 alter table public.subcategories enable row level security;
+alter table public.store_discounts enable row level security;
 
 drop policy if exists "Public can read perfumes" on public.perfumes;
 create policy "Public can read perfumes"
@@ -200,6 +214,10 @@ create policy "Public can read subcategories"
 drop policy if exists "Public can manage subcategories" on public.subcategories;
 create policy "Public can manage subcategories"
   on public.subcategories for all to anon, authenticated using (true) with check (true);
+
+drop policy if exists "Public can manage store discounts" on public.store_discounts;
+create policy "Public can manage store discounts"
+  on public.store_discounts for all to anon, authenticated using (true) with check (true);
 
 -- Storage: bucket público para las fotos
 insert into storage.buckets (id, name, public)

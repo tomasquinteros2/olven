@@ -51,6 +51,13 @@ export function AdminPerfumeForm({ categories, subcategories }: { categories: Ca
           <input id="price" name="price" type="number" min="0" step="0.01" placeholder="Ej. 85000" className="w-full rounded-full border border-[#d8cfc4] bg-white/80 px-4 py-3 text-[#2b2420] outline-none focus:border-[#8d8178] focus:ring-2 focus:ring-[#8d8178]/30" />
         </div>
         <div className="space-y-2">
+          <label htmlFor="discount_percent" className="block text-sm tracking-wide text-[#5d534c]">
+            Descuento <span className="text-xs text-[#8d8178]">(opcional)</span>
+          </label>
+          <input id="discount_percent" name="discount_percent" type="number" min="0" max="100" step="0.01" placeholder="Ej. 15" className="w-full rounded-full border border-[#d8cfc4] bg-white/80 px-4 py-3 text-[#2b2420] outline-none focus:border-[#8d8178] focus:ring-2 focus:ring-[#8d8178]/30" />
+          <p className="text-xs text-[#8d8178]">Porcentaje de descuento para este perfume.</p>
+        </div>
+        <div className="space-y-2">
           <label htmlFor="occasion" className="block text-sm tracking-wide text-[#5d534c]">Ocasión de uso</label>
           <input id="occasion" name="occasion" type="text" placeholder="Ej. Noche, oficina, diario" className="w-full rounded-full border border-[#d8cfc4] bg-white/80 px-4 py-3 text-[#2b2420] outline-none focus:border-[#8d8178] focus:ring-2 focus:ring-[#8d8178]/30" />
         </div>

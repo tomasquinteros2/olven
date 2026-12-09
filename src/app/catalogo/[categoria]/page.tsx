@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PerfumeGrid } from "@/components/PerfumeGrid";
+import { StoreDiscountBanner } from "@/components/StoreDiscountBanner";
 import { getCategoryWithSubcategories } from "@/lib/supabase/catalog";
+import { getStoreDiscount } from "@/lib/supabase/discounts";
 import { getPerfumesByCategory } from "@/lib/supabase/perfumes";
 
 type CatalogPageProps = {
@@ -18,10 +20,14 @@ export default async function CatalogPage({ params }: CatalogPageProps) {
     notFound();
   }
 
-  const perfumes = await getPerfumesByCategory(categoria);
+  const [perfumes, storeDiscount] = await Promise.all([
+    getPerfumesByCategory(categoria, catalog.category.discount_percent),
+    getStoreDiscount(),
+  ]);
 
   return (
     <main className="home-canvas relative min-h-screen">
+      <StoreDiscountBanner promotion={storeDiscount} />
       <div className="relative z-10 mx-auto max-w-7xl px-5 py-7 sm:px-10 lg:px-16">
         <Link
           href="/"

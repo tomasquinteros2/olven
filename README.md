@@ -38,10 +38,14 @@ Eso crea y actualiza:
 | `name`      | `text`      | Nombre del perfume             |
 | `category`  | `text`        | Categoría principal (slug) |
 | `price`     | `numeric`     | Precio en pesos argentinos |
+| `discount_percent` | `numeric` | Descuento individual, entre 0 y 100% |
 | `occasion`  | `text`        | Ocasión de uso |
 | `notes`     | `text[]`      | Notas olfativas |
 | `image_url` | `text`      | URL pública del Storage        |
 | `created_at`| `timestamptz` | Default `now()`              |
+
+`categories.discount_percent` guarda los descuentos por categoría; la tabla
+`store_discounts` conserva el nombre y el porcentaje de la promoción general.
 
 ## 4. Bucket de Storage `perfumes_images`
 
@@ -58,6 +62,11 @@ El mismo script SQL crea el bucket. Si preferís hacerlo a mano:
 - `/` home con las categorías Árabes, Diseñador y Réplica
 - `/catalogo/[categoria]` grilla filtrada
 - `/admin` formulario para cargar perfumes
+
+Desde **Administración → Descuentos y ofertas** se puede configurar una promoción
+para todo el catálogo o descuentos por categoría. Cada perfume también admite un
+descuento individual desde su formulario. Si se superponen promociones, prevalece
+la más específica: perfume, categoría y luego tienda; no se acumulan.
 
 En cada categoría se puede buscar por nombre, subtítulo, ocasión o nota, y filtrar
 por subcategoría, género, ocasión y nota. Las subcategorías iniciales son

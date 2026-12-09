@@ -1,13 +1,17 @@
 import Image from "next/image";
 import { CategoryMenu } from "@/components/CategoryMenu";
 import { HomeDecor } from "@/components/HomeDecor";
+import { StoreDiscountBanner } from "@/components/StoreDiscountBanner";
+import { getStoreDiscount } from "@/lib/supabase/discounts";
 
 export const dynamic = "force-dynamic";
 
-export default function Home() {
+export default async function Home() {
+  const storeDiscount = await getStoreDiscount();
   return (
     <main className="home-canvas relative min-h-screen overflow-hidden">
       <HomeDecor />
+      <StoreDiscountBanner promotion={storeDiscount} />
 
       <section className="relative z-10 mx-auto w-full max-w-7xl px-5 py-6 sm:px-10 sm:py-8 lg:px-16">
         <header className="flex items-center justify-between border-b border-[#2e2c29]/10 pb-4 sm:pb-5">

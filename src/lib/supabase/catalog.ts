@@ -4,7 +4,7 @@ import type { Category, Subcategory } from "@/types/catalog";
 export async function getCategories(): Promise<Category[]> {
   if (!hasSupabaseConfig()) return [];
   const { data, error } = await createSupabaseServerClient()
-    .from("categories").select("id, slug, label, description, created_at").order("label");
+    .from("categories").select("id, slug, label, description, discount_percent, created_at").order("label");
   if (error) throw new Error(`No se pudieron cargar las categorías: ${error.message}`);
   return data ?? [];
 }
@@ -13,7 +13,7 @@ export async function getCategoryWithSubcategories(slug: string) {
   if (!hasSupabaseConfig()) return null;
   const supabase = createSupabaseServerClient();
   const { data: category, error } = await supabase
-    .from("categories").select("id, slug, label, description, created_at").eq("slug", slug).maybeSingle();
+    .from("categories").select("id, slug, label, description, discount_percent, created_at").eq("slug", slug).maybeSingle();
   if (error) throw new Error(`No se pudo cargar la categoría: ${error.message}`);
   if (!category) return null;
   const { data: subcategories, error: subcategoryError } = await supabase

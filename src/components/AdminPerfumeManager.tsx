@@ -30,6 +30,7 @@ function PerfumeEditor({ perfume, categories, subcategories }: {
           <input name="name" required defaultValue={perfume.name} className="rounded-full border border-[#d8cfc4] bg-white/80 px-4 py-2 outline-none" />
           <input name="subtitle" defaultValue={perfume.subtitle ?? ""} placeholder="Subtítulo (opcional)" className="rounded-full border border-[#d8cfc4] bg-white/80 px-4 py-2 outline-none" />
           <input name="price" type="number" min="0" step="0.01" defaultValue={perfume.price ?? ""} placeholder="Precio (ARS)" className="rounded-full border border-[#d8cfc4] bg-white/80 px-4 py-2 outline-none" />
+          <input name="discount_percent" type="number" min="0" max="100" step="0.01" defaultValue={perfume.discount_percent ?? ""} placeholder="Descuento (%)" aria-label="Descuento del perfume en porcentaje" className="rounded-full border border-[#d8cfc4] bg-white/80 px-4 py-2 outline-none" />
           <input name="occasion" defaultValue={perfume.occasion ?? ""} placeholder="Ocasión (ej. noche)" className="rounded-full border border-[#d8cfc4] bg-white/80 px-4 py-2 outline-none" />
           <input name="notes" defaultValue={perfume.notes.join(", ")} placeholder="Notas separadas por comas" className="rounded-full border border-[#d8cfc4] bg-white/80 px-4 py-2 outline-none" />
           <select name="category" required value={category} onChange={(event) => setCategory(event.target.value)} className="rounded-full border border-[#d8cfc4] bg-white/80 px-4 py-2 outline-none">

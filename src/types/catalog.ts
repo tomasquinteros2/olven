@@ -3,6 +3,7 @@ export type Category = {
   slug: string;
   label: string;
   description: string | null;
+  discount_percent: number | null;
   created_at: string;
 };
 

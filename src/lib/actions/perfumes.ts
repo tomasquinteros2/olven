@@ -28,6 +28,8 @@ export async function createPerfume(_prev: CreatePerfumeState, formData: FormDat
   const priceValue = String(formData.get("price") ?? "").trim();
   const price = priceValue ? Number(priceValue) : null;
   const numericPrice = Number(priceValue);
+  const discountValue = String(formData.get("discount_percent") ?? "").trim();
+  const discountPercent = discountValue ? Number(discountValue) : null;
   const occasion = String(formData.get("occasion") ?? "").trim() || null;
   const notes = String(formData.get("notes") ?? "").split(",").map((note) => note.trim()).filter(Boolean);
   const category = String(formData.get("category") ?? "").trim();
@@ -35,6 +37,7 @@ export async function createPerfume(_prev: CreatePerfumeState, formData: FormDat
   const image = formData.get("image");
   if (!name) return { ok: false, message: "Ingresá el nombre del perfume." };
   if (priceValue && (!Number.isFinite(numericPrice) || numericPrice < 0)) return { ok: false, message: "Ingresá un precio válido." };
+  if (discountValue && (!Number.isFinite(discountPercent) || discountPercent === null || discountPercent < 0 || discountPercent > 100)) return { ok: false, message: "Ingresá un descuento entre 0 y 100%." };
   if (!category || !subcategoryId) return { ok: false, message: "Seleccioná una categoría y una subcategoría." };
   const imageError = validateImage(image);
   if (imageError) return { ok: false, message: imageError };
@@ -48,12 +51,13 @@ export async function createPerfume(_prev: CreatePerfumeState, formData: FormDat
     );
     if (uploadError) return { ok: false, message: `Error al subir la imagen: ${uploadError.message}` };
     const publicUrl = supabase.storage.from(BUCKET).getPublicUrl(filePath).data.publicUrl;
-    const { error: insertError } = await supabase.from("perfumes").insert({ name, subtitle, category, subcategory_id: subcategoryId, price, occasion, notes, image_url: publicUrl });
+    const { error: insertError } = await supabase.from("perfumes").insert({ name, subtitle, category, subcategory_id: subcategoryId, price, discount_percent: discountPercent || null, occasion, notes, image_url: publicUrl });
     if (insertError) {
       const cleanup = await supabase.storage.from(BUCKET).remove([filePath]);
       return { ok: false, message: `Error al guardar el perfume: ${insertError.message}${cleanup.error ? `. También falló la limpieza: ${cleanup.error.message}` : ""}` };
     }
     revalidatePath(`/catalogo/${category}`);
+    revalidatePath("/catalogo/[categoria]", "page");
     revalidatePath("/admin");
     return { ok: true, message: "Perfume guardado correctamente." };
   } catch (error) {
@@ -68,6 +72,8 @@ export async function updatePerfume(_prev: CreatePerfumeState, formData: FormDat
   const priceValue = String(formData.get("price") ?? "").trim();
   const price = priceValue ? Number(priceValue) : null;
   const numericPrice = Number(priceValue);
+  const discountValue = String(formData.get("discount_percent") ?? "").trim();
+  const discountPercent = discountValue ? Number(discountValue) : null;
   const occasion = String(formData.get("occasion") ?? "").trim() || null;
   const notes = String(formData.get("notes") ?? "").split(",").map((note) => note.trim()).filter(Boolean);
   const category = String(formData.get("category") ?? "").trim();
@@ -75,6 +81,7 @@ export async function updatePerfume(_prev: CreatePerfumeState, formData: FormDat
   const image = formData.get("image");
   if (!id || !name || !category || !subcategoryId) return { ok: false, message: "Completá nombre, categoría y subcategoría." };
   if (priceValue && (!Number.isFinite(numericPrice) || numericPrice < 0)) return { ok: false, message: "Ingresá un precio válido." };
+  if (discountValue && (!Number.isFinite(discountPercent) || discountPercent === null || discountPercent < 0 || discountPercent > 100)) return { ok: false, message: "Ingresá un descuento entre 0 y 100%." };
   if (image instanceof File && image.size > 0) {
     const imageError = validateImage(image);
     if (imageError) return { ok: false, message: imageError };
@@ -91,7 +98,7 @@ export async function updatePerfume(_prev: CreatePerfumeState, formData: FormDat
     if (error) return { ok: false, message: `Error al subir la nueva imagen: ${error.message}` };
     imageUrl = supabase.storage.from(BUCKET).getPublicUrl(newPath).data.publicUrl;
   }
-  const { error: updateError } = await supabase.from("perfumes").update({ name, subtitle, category, subcategory_id: subcategoryId, price, occasion, notes, image_url: imageUrl }).eq("id", id);
+  const { error: updateError } = await supabase.from("perfumes").update({ name, subtitle, category, subcategory_id: subcategoryId, price, discount_percent: discountPercent || null, occasion, notes, image_url: imageUrl }).eq("id", id);
   if (updateError) {
     if (newPath) await supabase.storage.from(BUCKET).remove([newPath]);
     return { ok: false, message: `No se pudo actualizar el perfume: ${updateError.message}` };
@@ -100,6 +107,7 @@ export async function updatePerfume(_prev: CreatePerfumeState, formData: FormDat
   if (newPath && oldPath) await supabase.storage.from(BUCKET).remove([oldPath]);
   revalidatePath("/admin");
   revalidatePath(`/catalogo/${category}`);
+  revalidatePath("/catalogo/[categoria]", "page");
   return { ok: true, message: "Perfume actualizado correctamente." };
 }
 
