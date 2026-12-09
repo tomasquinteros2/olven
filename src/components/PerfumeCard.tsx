@@ -67,6 +67,11 @@ export function PerfumeCard({ perfume }: { perfume: Perfume }) {
                 -{perfume.effective_discount_percent}% oferta
               </span>
             ) : null}
+            {!perfume.is_in_stock ? (
+              <span className="absolute right-3 top-3 bg-[#292725]/90 px-3 py-1 text-[10px] font-medium tracking-[0.12em] text-white uppercase">
+                Sin Stock
+              </span>
+            ) : null}
             <div className="absolute inset-x-0 bottom-0 flex translate-y-full justify-center bg-gradient-to-t from-[#1e1d1b]/80 to-transparent px-4 pb-5 pt-12 transition duration-300 group-hover:translate-y-0">
               <span className="border-b border-[#d4b887] pb-2 text-[10px] tracking-[0.28em] text-white uppercase">
                 Ver detalles
@@ -122,6 +127,11 @@ export function PerfumeCard({ perfume }: { perfume: Perfume }) {
                 sizes="(max-width: 640px) 100vw, 50vw"
                 className="object-cover"
               />
+              {!perfume.is_in_stock ? (
+                <span className="absolute left-4 top-4 bg-[#292725]/90 px-3 py-1 text-[10px] font-medium tracking-[0.12em] text-white uppercase">
+                  Sin Stock
+                </span>
+              ) : null}
             </div>
             <div className="flex flex-col justify-center p-6 pt-8 sm:p-10">
               <p className="text-[10px] tracking-[0.3em] text-[#a18150] uppercase">OLVÉN fragrance</p>

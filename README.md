@@ -41,6 +41,7 @@ Eso crea y actualiza:
 | `discount_percent` | `numeric` | Descuento individual, entre 0 y 100% |
 | `occasion`  | `text`        | Ocasión de uso |
 | `notes`     | `text[]`      | Notas olfativas |
+| `is_in_stock` | `boolean`   | Disponibilidad, default `true` |
 | `image_url` | `text`      | URL pública del Storage        |
 | `created_at`| `timestamptz` | Default `now()`              |
 
@@ -67,6 +68,7 @@ Desde **Administración → Descuentos y ofertas** se puede configurar una promo
 para todo el catálogo o descuentos por categoría. Cada perfume también admite un
 descuento individual desde su formulario. Si se superponen promociones, prevalece
 la más específica: perfume, categoría y luego tienda; no se acumulan.
+Desde **Perfumes cargados** se puede marcar cada perfume como disponible o sin stock.
 
 En cada categoría se puede buscar por nombre, subtítulo, ocasión o nota, y filtrar
 por subcategoría, género, ocasión y nota. Las subcategorías iniciales son

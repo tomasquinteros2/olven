@@ -7,6 +7,7 @@ export type Perfume = {
   price: number | null;
   discount_percent: number | null;
   effective_discount_percent?: number | null;
+  is_in_stock: boolean;
   occasion: string | null;
   notes: string[];
   image_url: string;

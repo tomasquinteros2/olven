@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useActionState, useMemo, useState } from "react";
-import { deletePerfume, updatePerfume, type CreatePerfumeState } from "@/lib/actions/perfumes";
+import { deletePerfume, updatePerfume, updatePerfumeStock, type CreatePerfumeState } from "@/lib/actions/perfumes";
 import type { Category, Subcategory } from "@/types/catalog";
 import type { Perfume } from "@/types/perfume";
 
@@ -16,6 +16,7 @@ function PerfumeEditor({ perfume, categories, subcategories }: {
   const [category, setCategory] = useState(perfume.category);
   const [updateState, updateAction, updating] = useActionState(updatePerfume, initialState);
   const [deleteState, deleteAction, deleting] = useActionState(deletePerfume, initialState);
+  const [stockState, stockAction, updatingStock] = useActionState(updatePerfumeStock, initialState);
   const visibleSubcategories = useMemo(
     () => subcategories.filter((item) => item.category_id === categories.find((c) => c.slug === category)?.id),
     [category, categories, subcategories],
@@ -44,11 +45,22 @@ function PerfumeEditor({ perfume, categories, subcategories }: {
           <button disabled={updating} className="w-fit rounded-full bg-[#8d8178] px-5 py-2 text-sm text-white disabled:opacity-60">{updating ? "Guardando..." : "Guardar cambios"}</button>
           {updateState.message ? <p className={updateState.ok ? "text-emerald-700 sm:col-span-2" : "text-red-700 sm:col-span-2"}>{updateState.message}</p> : null}
         </form>
-        <form action={deleteAction} className="mt-3">
-          <input type="hidden" name="id" value={String(perfume.id)} />
-          <button disabled={deleting} className="rounded-full border border-red-300 px-5 py-2 text-sm text-red-700 disabled:opacity-60">{deleting ? "Eliminando..." : "Eliminar perfume"}</button>
-          {deleteState.message ? <p className={deleteState.ok ? "mt-2 text-emerald-700" : "mt-2 text-red-700"}>{deleteState.message}</p> : null}
-        </form>
+        <div className="flex flex-col gap-3">
+          <form action={stockAction} className="flex flex-col gap-2">
+            <input type="hidden" name="id" value={String(perfume.id)} />
+            <input type="hidden" name="is_in_stock" value={String(!perfume.is_in_stock)} />
+            <p className="text-sm text-[#6d6259]">Estado: {perfume.is_in_stock ? "Disponible" : "Sin Stock"}</p>
+            <button disabled={updatingStock} className="rounded-full border border-[#8d8178] px-5 py-2 text-sm text-[#6d6259] disabled:opacity-60">
+              {updatingStock ? "Actualizando..." : perfume.is_in_stock ? "Marcar sin stock" : "Marcar disponible"}
+            </button>
+            {stockState.message ? <p className={stockState.ok ? "text-emerald-700" : "text-red-700"}>{stockState.message}</p> : null}
+          </form>
+          <form action={deleteAction}>
+            <input type="hidden" name="id" value={String(perfume.id)} />
+            <button disabled={deleting} className="rounded-full border border-red-300 px-5 py-2 text-sm text-red-700 disabled:opacity-60">{deleting ? "Eliminando..." : "Eliminar perfume"}</button>
+            {deleteState.message ? <p className={deleteState.ok ? "mt-2 text-emerald-700" : "mt-2 text-red-700"}>{deleteState.message}</p> : null}
+          </form>
+        </div>
       </div>
     </article>
   );

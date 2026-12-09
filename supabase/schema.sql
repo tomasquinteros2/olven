@@ -25,6 +25,8 @@ alter table public.perfumes
   add column if not exists occasion text;
 alter table public.perfumes
   add column if not exists notes text[] not null default '{}';
+alter table public.perfumes
+  add column if not exists is_in_stock boolean not null default true;
 
 create table if not exists public.categories (
   id uuid primary key default gen_random_uuid(),

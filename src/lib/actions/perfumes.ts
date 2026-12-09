@@ -111,6 +111,32 @@ export async function updatePerfume(_prev: CreatePerfumeState, formData: FormDat
   return { ok: true, message: "Perfume actualizado correctamente." };
 }
 
+export async function updatePerfumeStock(_prev: CreatePerfumeState, formData: FormData): Promise<CreatePerfumeState> {
+  const id = String(formData.get("id") ?? "").trim();
+  const stockValue = String(formData.get("is_in_stock") ?? "");
+  if (!id) return { ok: false, message: "No se indicó el perfume." };
+  if (stockValue !== "true" && stockValue !== "false") {
+    return { ok: false, message: "No se indicó un estado de stock válido." };
+  }
+
+  const isInStock = stockValue === "true";
+  const { data, error } = await createSupabaseServerClient()
+    .from("perfumes")
+    .update({ is_in_stock: isInStock })
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+  if (error) return { ok: false, message: `No se pudo actualizar el stock: ${error.message}` };
+  if (!data) return { ok: false, message: "No se encontró el perfume." };
+
+  revalidatePath("/admin");
+  revalidatePath("/catalogo/[categoria]", "page");
+  return {
+    ok: true,
+    message: isInStock ? "Perfume marcado como disponible." : "Perfume marcado sin stock.",
+  };
+}
+
 export async function deletePerfume(_prev: CreatePerfumeState, formData: FormData): Promise<CreatePerfumeState> {
   const id = String(formData.get("id") ?? "").trim();
   if (!id) return { ok: false, message: "No se indicó el perfume." };
